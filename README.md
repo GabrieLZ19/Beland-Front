@@ -1,3 +1,19 @@
+# Beland Front — web (Next + TypeScript + Tailwind)
+
+Este directorio contiene el esqueleto inicial para la migración web usando Next, TypeScript y Tailwind.
+
+Comandos útiles:
+
+```bash
+cd "c:\Users\gabri\OneDrive\Escritorio\Beland Front\web"
+npm install
+npm run dev
+npm run build
+```
+
+Próximos pasos:
+- Mover `assets/` del repo raíz a `public/assets/`.
+- Crear componentes en `components/` y portar lógica desde `src/hooks` al nuevo `lib/`.
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
