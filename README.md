@@ -12,8 +12,18 @@ npm run build
 ```
 
 Próximos pasos:
+
 - Mover `assets/` del repo raíz a `public/assets/`.
 - Crear componentes en `components/` y portar lógica desde `src/hooks` al nuevo `lib/`.
+
+Copiar assets desde el proyecto original (ejemplo):
+
+```bash
+# desde la carpeta raíz del workspace
+cp -r "../beland-frontend/assets" "public/assets"
+```
+
+Nota: en Windows con Git Bash o WSL el comando `cp` funciona; con PowerShell usa `Copy-Item -Recurse`.
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

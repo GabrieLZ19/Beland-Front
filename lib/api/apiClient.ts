@@ -1,16 +1,16 @@
 export async function apiGet(path: string) {
-  const res = await fetch(path, { credentials: 'include' })
-  if (!res.ok) throw new Error(await res.text())
-  return res.json()
+  const res = await fetch(path, { credentials: "include" });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
 }
 
 export async function apiPost(path: string, body: any) {
   const res = await fetch(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify(body),
-  })
-  if (!res.ok) throw new Error(await res.text())
-  return res.json()
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
 }
