@@ -9,7 +9,7 @@ import React, {
 import { createAuth0Client, Auth0Client } from "@auth0/auth0-spa-js";
 import { setAuthTokenGetter } from "@/lib/api/api";
 
-interface User {
+export interface User {
   id: string;
   email?: string;
   full_name?: string;
@@ -24,9 +24,12 @@ interface AuthContextType {
   getToken: () => Promise<string | null>;
   fetchWithAuth: (input: string, init?: RequestInit) => Promise<unknown>;
   isAuthenticated: boolean;
+  authLoading: boolean;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(
+  undefined
+);
 
 const AUTH0_DOMAIN = process.env.NEXT_PUBLIC_AUTH0_DOMAIN;
 const AUTH0_CLIENT_ID = process.env.NEXT_PUBLIC_AUTH0_WEB_CLIENT_ID;
@@ -49,6 +52,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return false;
     }
   });
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
 
   useEffect(() => {
     if (user) localStorage.setItem("auth_user", JSON.stringify(user));
@@ -108,8 +112,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             console.warn("Auth check failed", err);
           }
         }
+        setAuthLoading(false);
       } catch (err) {
         console.error("Auth0 init failed", err);
+        setAuthLoading(false);
       }
     };
     init();
@@ -181,6 +187,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         getToken,
         fetchWithAuth,
         isAuthenticated,
+        authLoading,
       }}
     >
       {children}

@@ -38,7 +38,7 @@ export default function SendPage() {
         parsed
       );
       clearForm();
-      router.push("/wallet/main");
+      router.push("/wallet");
     } catch (err: unknown) {
       console.error("transfer error", err);
       const msg = err instanceof Error ? err.message : "Error desconocido";

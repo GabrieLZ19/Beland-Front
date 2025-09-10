@@ -1,10 +1,15 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 
 export default function PayphoneSuccessPage() {
   const [status, setStatus] = useState<string>("Pendiente");
   const [loading, setLoading] = useState<boolean>(true);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [amountUsd, setAmountUsd] = useState<number | null>(null);
+  const [reference, setReference] = useState<string | null>(null);
+  const [transactionId, setTransactionId] = useState<string | null>(null);
+  const [isPayment, setIsPayment] = useState<boolean>(false);
 
   useEffect(() => {
     async function confirmarTransaccion() {
@@ -22,7 +27,7 @@ export default function PayphoneSuccessPage() {
           sessionStorage.getItem("payphone_to_wallet_id") || null;
         const finalAmountPaymentId =
           sessionStorage.getItem("payphone_amount_to_payment_id") || null;
-        const isPayment = !!finalToWalletId && !!finalAmountPaymentId;
+        const paymentFlag = !!finalToWalletId && !!finalAmountPaymentId;
 
         const payphoneToken = localStorage.getItem("payphone_token");
         const jwtToken = localStorage.getItem("auth_token");
@@ -64,6 +69,10 @@ export default function PayphoneSuccessPage() {
         }
 
         const amountUsd = Number(payphoneData.amount) / 100;
+        setAmountUsd(amountUsd);
+        setReference(payphoneData.reference || null);
+        setTransactionId(String(payphoneData.transactionId || ""));
+        setIsPayment(paymentFlag);
         if (isNaN(amountUsd) || amountUsd <= 0) {
           setStatus("El monto recibido de Payphone es inválido.");
           setLoading(false);
@@ -192,10 +201,8 @@ export default function PayphoneSuccessPage() {
 
         setLoading(false);
         setTimeout(() => {
-          setStatus(isPayment ? "Pago exitoso" : "Recarga exitosa");
-          setTimeout(() => {
-            window.location.href = "/wallet/main";
-          }, 1200);
+          setStatus(paymentFlag ? "Pago exitoso" : "Recarga exitosa");
+          // leave the user time to read result; no forced redirect — user can click
         }, 100);
       } catch (err) {
         console.error(err);
@@ -208,60 +215,110 @@ export default function PayphoneSuccessPage() {
   }, []);
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 24,
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 520,
-          width: "100%",
-          background: "#fff",
-          padding: 28,
-          borderRadius: 16,
-          boxShadow: "0 8px 32px rgba(0,0,0,0.08)",
-        }}
-      >
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
+      <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
         {loading ? (
-          <div style={{ textAlign: "center" }}>
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                border: "6px solid #e6f4ea",
-                borderTop: "6px solid #f88d2a",
-                borderRadius: 999,
-                margin: "0 auto 12px",
-                animation: "spin 1s linear infinite",
-              }}
-            />
-            <div style={{ textAlign: "center", fontWeight: 600 }}>
-              Procesando...
+          <div className="flex flex-col items-center text-center gap-4">
+            <div className="w-16 h-16 flex items-center justify-center rounded-full bg-emerald-50">
+              <svg
+                className="w-10 h-10 text-emerald-600 animate-spin"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                />
+              </svg>
             </div>
-            <style>{`@keyframes spin {0%{transform:rotate(0)}100%{transform:rotate(360deg)}}`}</style>
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900">
+                Procesando transacción
+              </h3>
+              <p className="text-sm text-gray-500">
+                Confirmando con Payphone. No cierres esta ventana.
+              </p>
+            </div>
           </div>
         ) : (
-          <div style={{ textAlign: "center" }}>
-            <h2 style={{ marginBottom: 12 }}>{status}</h2>
-            {walletBalance !== null && (
-              <div
-                style={{
-                  marginTop: 12,
-                  padding: 12,
-                  background: "#e9faef",
-                  borderRadius: 8,
-                }}
+          <div className="flex flex-col items-center text-center gap-4">
+            <div className="flex items-center justify-center w-20 h-20 rounded-full bg-emerald-50">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-10 h-10 text-emerald-600"
+                viewBox="0 0 20 20"
+                fill="currentColor"
               >
-                <strong>Saldo actualizado: {walletBalance} BeCoins</strong>
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </div>
+
+            <h3 className="text-2xl font-semibold text-gray-900">{status}</h3>
+
+            {amountUsd !== null && (
+              <div className="px-4 py-2 bg-gray-50 rounded-md">
+                <div className="text-sm text-gray-500">Monto</div>
+                <div className="text-lg font-medium text-gray-900">
+                  ${amountUsd.toFixed(2)} USD
+                </div>
               </div>
             )}
-            <div style={{ marginTop: 18 }}>
-              <small>Serás redirigido a tu billetera...</small>
+
+            {reference && (
+              <div className="text-sm text-gray-500">
+                Referencia:{" "}
+                <span className="text-gray-800 font-medium">{reference}</span>
+              </div>
+            )}
+
+            {transactionId && (
+              <div className="text-xs text-gray-400">
+                ID transacción: {transactionId}
+              </div>
+            )}
+
+            {walletBalance !== null && (
+              <div className="mt-2 px-4 py-2 bg-emerald-50 rounded-md">
+                <div className="text-sm text-emerald-700">
+                  Saldo actualizado
+                </div>
+                <div className="text-lg font-medium text-emerald-900">
+                  {walletBalance} BeCoins
+                </div>
+              </div>
+            )}
+
+            <div className="flex gap-3 mt-4">
+              <Link
+                href="/wallet"
+                className="px-4 py-2 bg-emerald-600 text-white rounded-md hover:bg-emerald-700"
+              >
+                Abrir Wallet
+              </Link>
+              <Link
+                href="/"
+                className="px-4 py-2 border rounded-md text-gray-700 hover:bg-gray-50"
+              >
+                Volver al inicio
+              </Link>
+            </div>
+            <div className="text-xs text-gray-400 mt-2">
+              Si no ves el saldo actualizado, espera unos segundos y recarga la
+              wallet.
             </div>
           </div>
         )}
