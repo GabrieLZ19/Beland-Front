@@ -9,11 +9,13 @@ export function useUserBalance() {
 
   const fetchBalance = useCallback(async () => {
     setLoading(true);
+    console.log("useUserBalance: fetchBalance starting");
     try {
       const res = await getWallet();
+      console.log("useUserBalance: fetchBalance response", res);
       setBalance(res?.becoin_balance ?? res?.balance ?? 0);
     } catch (err: unknown) {
-      console.warn("fetchBalance failed", err);
+      console.error("useUserBalance: fetchBalance failed", err);
       setError("No se pudo obtener el saldo");
       setBalance(0);
     } finally {

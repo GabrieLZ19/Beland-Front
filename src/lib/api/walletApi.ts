@@ -1,6 +1,7 @@
 import { apiRequest } from "./api";
 
 export async function getWallet() {
+  console.log("walletApi.getWallet: requesting /wallets/user");
   return apiRequest("/wallets/user", { method: "GET" });
 }
 
