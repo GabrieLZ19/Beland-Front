@@ -4,7 +4,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import Link from "next/link";
 
 export default function UserMenu() {
-  const { user, logout } = useAuth();
+  const { user, logout, loginWithAuth0 } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -76,18 +76,32 @@ export default function UserMenu() {
               </>
             ) : (
               <>
-                <Link
-                  href="/auth"
-                  className="block px-3 py-2 text-sm hover:bg-gray-50"
+                <button
+                  onClick={async () => {
+                    try {
+                      await loginWithAuth0();
+                    } catch (e) {
+                      console.error("login failed", e);
+                    }
+                    setOpen(false);
+                  }}
+                  className="block w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
                 >
                   Iniciar sesión
-                </Link>
-                <Link
-                  href="/auth?mode=register"
-                  className="block px-3 py-2 text-sm hover:bg-gray-50"
+                </button>
+                <button
+                  onClick={async () => {
+                    try {
+                      await loginWithAuth0();
+                    } catch (e) {
+                      console.error("login failed", e);
+                    }
+                    setOpen(false);
+                  }}
+                  className="block w-full text-left px-3 py-2 text-sm hover:bg-gray-50"
                 >
                   Registrarse
-                </Link>
+                </button>
               </>
             )}
           </div>

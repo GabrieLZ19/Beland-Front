@@ -1,10 +1,12 @@
 "use client";
 import React, { useState } from "react";
+import useRequireAuth from "@/hooks/useRequireAuth";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import * as walletApi from "@/lib/api/walletApi";
 
 export default function SendPage() {
+  useRequireAuth();
   const router = useRouter();
   const { user } = useAuth();
 

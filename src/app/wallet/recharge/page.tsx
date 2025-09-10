@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import useRequireAuth from "@/hooks/useRequireAuth";
 
 // Minimal global typings for runtime-injected objects
 declare global {
@@ -62,6 +63,7 @@ function loadPayphoneScript(): Promise<void> {
 const PRESET_AMOUNTS = [10, 25, 50, 100, 200, 500];
 
 export default function RechargePage() {
+  useRequireAuth();
   const [amount, setAmount] = useState("");
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState<string>("");

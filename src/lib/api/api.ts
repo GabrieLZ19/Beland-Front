@@ -14,9 +14,27 @@ export interface ApiOptions extends AxiosRequestConfig {
 
 export async function apiRequest(path: string, opts: ApiOptions = {}) {
   const method = (opts.method || "GET").toUpperCase();
+  // If a runtime token getter is registered (from AuthProvider), prefer it.
+  let token: string | null = null;
+  try {
+    if (typeof getAuthToken === "function") {
+      // call getter (may be async). race with timeout to avoid long blocking
+      const getterPromise: Promise<string | null> = getAuthToken();
+      const timeoutPromise = new Promise<string | null>((res) =>
+        setTimeout(() => res(null), 1500)
+      );
+      token = await Promise.race([getterPromise, timeoutPromise]);
+    }
+  } catch (err) {
+    console.warn("getAuthToken failed", err);
+  }
+  if (!token && typeof window !== "undefined") {
+    token = localStorage.getItem("auth_token");
+  }
   const headers = {
     "Content-Type": "application/json",
     ...(opts.headers || {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 
   const url = path.startsWith("http")
@@ -55,6 +73,19 @@ export async function apiRequest(path: string, opts: ApiOptions = {}) {
   }
 }
 
+// Helper that allows explicitly passing a token (useful for server-side flows)
+export async function apiRequestWithToken(
+  path: string,
+  token: string | null,
+  opts: ApiOptions = {}
+) {
+  const headers = {
+    ...(opts.headers || {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+  return apiRequest(path, { ...opts, headers });
+}
+
 export async function apiGet(path: string, opts: ApiOptions = {}) {
   return apiRequest(path, { ...opts, method: "GET" });
 }
@@ -65,4 +96,11 @@ export async function apiPost(
   opts: ApiOptions = {}
 ) {
   return apiRequest(path, { ...opts, method: "POST", body });
+}
+
+// ---------- runtime token getter support ----------
+let getAuthToken: (() => Promise<string | null>) | null = null;
+
+export function setAuthTokenGetter(fn: (() => Promise<string | null>) | null) {
+  getAuthToken = fn;
 }
